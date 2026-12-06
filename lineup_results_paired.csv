@@ -1,0 +1,27 @@
+comparison,metric,matches,mean_difference,ci_low,ci_high,share_a_better,verdict
+LR_31+A (expected XI) - LR_31,log_loss,2000,-0.0010834641794268682,-0.0059148474394134926,0.0039147372494289685,0.514,no clear difference
+LR_31+A (expected XI) - LR_31,brier_score,2000,-0.0014991609278565635,-0.004587981443448915,0.0016803784538522806,0.512,no clear difference
+LR_31+A (expected XI) - LR_31 (2015 history),log_loss,2000,-0.0005199163294333879,-0.005947308371023337,0.005122715403803062,0.508,no clear difference
+LR_31+A (expected XI) - LR_31 (2015 history),brier_score,2000,-0.0013195760689205965,-0.00473582300145451,0.0022473031736151717,0.5075,no clear difference
+LR_31 - LR_31 (2015 history),log_loss,2000,0.0005635478499934798,-0.0016961706800157398,0.002882351956406745,0.4895,no clear difference
+LR_31 - LR_31 (2015 history),brier_score,2000,0.00017958485893596743,-0.0012077595452885757,0.0016356537895784058,0.493,no clear difference
+LR_31+placebo (shuffled A) - LR_31,log_loss,2000,0.0033409907420723466,-0.0006468600881172382,0.007211871788908794,0.4895,no clear difference
+LR_31+placebo (shuffled A) - LR_31,brier_score,2000,0.002376752146405204,-0.00014520658596518945,0.004847198389234942,0.4835,no clear difference
+"LR_31+B (actual XI, ORACLE) - LR_31+A (expected XI)",log_loss,2000,0.0007685093039889444,-0.005012103233392609,0.006568282696274809,0.5225,no clear difference
+"LR_31+B (actual XI, ORACLE) - LR_31+A (expected XI)",brier_score,2000,-0.0006589381736413161,-0.0043024623632491555,0.0029372943568715584,0.52,no clear difference
+"LR_31+B (actual XI, ORACLE) - LR_31",log_loss,2000,-0.00031495487543792343,-0.006130965548362027,0.005730703332927834,0.5205,no clear difference
+"LR_31+B (actual XI, ORACLE) - LR_31",brier_score,2000,-0.00215809910149788,-0.005819764676855548,0.001515617796672179,0.526,no clear difference
+XGB_31+A (expected XI) - LR_31+A (expected XI),log_loss,2000,0.027111503741199777,0.014335832643417193,0.03999115672579972,0.476,XGB_31+A (expected XI) is worse than LR_31+A (expected XI)
+XGB_31+A (expected XI) - LR_31+A (expected XI),brier_score,2000,0.013406227343161868,0.005994487876774034,0.02082643982704783,0.4745,XGB_31+A (expected XI) is worse than LR_31+A (expected XI)
+LR_31+A (expected XI) - Bookmaker (opening),log_loss,2000,0.028040904874459725,0.018375260139709592,0.0380051739866127,0.485,LR_31+A (expected XI) is worse than Bookmaker (opening)
+LR_31+A (expected XI) - Bookmaker (opening),brier_score,2000,0.01798993653047467,0.011645363222537253,0.024432655674893736,0.4755,LR_31+A (expected XI) is worse than Bookmaker (opening)
+LR_31 - Bookmaker (opening),log_loss,2000,0.029124369053886594,0.01992201570573432,0.03865880694924601,0.472,LR_31 is worse than Bookmaker (opening)
+LR_31 - Bookmaker (opening),brier_score,2000,0.019489097458331234,0.013384995883155427,0.0257012499241508,0.465,LR_31 is worse than Bookmaker (opening)
+"LR_31+B (actual XI, ORACLE) - Bookmaker (opening)",log_loss,2000,0.02880941417844867,0.018118555199004575,0.039593805908592246,0.496,"LR_31+B (actual XI, ORACLE) is worse than Bookmaker (opening)"
+"LR_31+B (actual XI, ORACLE) - Bookmaker (opening)",brier_score,2000,0.01733099835683335,0.010508270122256625,0.024197090671285688,0.4855,"LR_31+B (actual XI, ORACLE) is worse than Bookmaker (opening)"
+LR_31+A (expected XI) - Bookmaker (closing),log_loss,2000,0.03169393470990325,0.02166470503761538,0.041833006997691484,0.4785,LR_31+A (expected XI) is worse than Bookmaker (closing)
+LR_31+A (expected XI) - Bookmaker (closing),brier_score,2000,0.020757964717700035,0.014180848683941575,0.027406287034530786,0.4745,LR_31+A (expected XI) is worse than Bookmaker (closing)
+"LR_31+B (actual XI, ORACLE) - Bookmaker (closing)",log_loss,2000,0.03246244401389219,0.02165276379167352,0.04337762769002425,0.4885,"LR_31+B (actual XI, ORACLE) is worse than Bookmaker (closing)"
+"LR_31+B (actual XI, ORACLE) - Bookmaker (closing)",brier_score,2000,0.02009902654405872,0.013399563398904687,0.02699100811813948,0.479,"LR_31+B (actual XI, ORACLE) is worse than Bookmaker (closing)"
+Bookmaker (opening) - Bookmaker (closing),log_loss,2000,0.0036530298354435216,0.0010209993539035491,0.006250708330211595,0.453,Bookmaker (opening) is worse than Bookmaker (closing)
+Bookmaker (opening) - Bookmaker (closing),brier_score,2000,0.0027680281872253685,0.0009692584680307516,0.004530427168718973,0.46,Bookmaker (opening) is worse than Bookmaker (closing)

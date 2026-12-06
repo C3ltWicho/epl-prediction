@@ -8,3 +8,6 @@ models/*.pkl
 .ipynb_checkpoints/
 *.egg-info/
 .DS_Store
+.env
+tracking/
+data/players/

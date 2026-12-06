@@ -1,0 +1,5 @@
+comparison,metric,matches,mean_difference,ci_low,ci_high,share_a_better,verdict
+LogisticRegression - Bookmaker,log_loss,2030,0.03118378577619376,0.02182880316141755,0.04047976497858444,0.46748768472906405,LogisticRegression is worse than Bookmaker
+LogisticRegression - Bookmaker,brier_score,2030,0.021353190530614588,0.0151793185852268,0.02749464222306842,0.45911330049261084,LogisticRegression is worse than Bookmaker
+LogisticRegression - Elo,log_loss,2030,-0.011427950581317719,-0.022975000674098186,0.00029268728348254237,0.5748768472906404,no clear difference
+Bookmaker - Elo,log_loss,2030,-0.042611736357511476,-0.052799617135504594,-0.03219817531316055,0.6399014778325123,Bookmaker is better than Elo

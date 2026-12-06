@@ -4,6 +4,9 @@ EPL prediction CLI.
     python main.py run                                            # full pipeline (default if no subcommand given)
     python main.py predict --home Brentford --away Chelsea --date 2026-09-18
     python main.py teams                                          # list valid team names
+    python main.py track update | picks | report | schedule       # live track record (see README)
+    python main.py track google --home Arsenal --away Chelsea --google 55,25,20   # add Google's numbers
+    python main.py benchmark                                      # model vs bookmaker odds (see README)
 """
 
 import argparse
@@ -16,10 +19,12 @@ from datetime import date, timedelta
 import joblib
 import pytest
 
+from src import benchmark, tracker
 from src.backtest import evaluate_model_performance, print_model_comparison_table, walk_forward_backtest
 from src.data_loader import load_epl_data
 from src.data_validator import TEAM_NAME_MAP, canonicalize_team_names, report_data_quality, validate_dataset
 from src.features import FEATURE_COLUMNS, build_feature_table
+from src.odds import DEFAULT_SOURCES, DEVIG_METHODS, ODDS_SOURCES, SOURCE_GROUPS
 from src.models import EloModel, LogisticRegressionModel, MajorityBaseline, XGBoostModel
 from src.predict import DEFAULT_MODEL_PATH, Predictor
 
@@ -144,6 +149,38 @@ def cmd_teams(args):
         print(team)
 
 
+def cmd_benchmark(args):
+    if args.odds and args.odds_source:
+        print("Error: use either --odds or --odds-source, not both.", file=sys.stderr)
+        sys.exit(1)
+    sources = (args.odds_source,) if args.odds_source else SOURCE_GROUPS[args.odds] if args.odds else DEFAULT_SOURCES
+    print("Running the walk-forward benchmark (nothing is saved except the results CSVs)...")
+    out = benchmark.run_benchmark(START_SEASON, END_SEASON, VALIDATION_SEASONS,
+                                  method=args.devig, sources=sources, n_boot=args.bootstrap)
+    benchmark.print_benchmark(out)
+    paths = benchmark.save_benchmark(out, args.output)
+    print(f"\nSaved {paths[0]}, {paths[1]} and {benchmark.odds_sets_path(args.output)}")
+
+
+def cmd_track(args):
+    try:
+        if args.action == "google":
+            if not (args.home and args.away and args.google):
+                raise RuntimeError("`track google` needs --home, --away and --google, e.g. "
+                                   "--google 55,25,20 (home, draw, away percent).")
+            home, away = TEAM_NAME_MAP.get(args.home, args.home), TEAM_NAME_MAP.get(args.away, args.away)
+            print(tracker.record_google(home, away, args.google, match_date=args.date, force=args.force))
+            return
+        if args.action == "schedule":
+            path = tracker.install_schedule()
+            print(f"Wrote {path}\nTurn it on with:\n  launchctl bootstrap gui/$(id -u) {path}")
+            return
+        tracker.run(args.action, send=args.send)
+    except (RuntimeError, OSError) as exc:  # includes network and email errors
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="EPL match outcome prediction system")
     subparsers = parser.add_subparsers(dest="command")
@@ -165,6 +202,37 @@ def build_parser():
     teams_parser.add_argument("--start-season", type=int, default=START_SEASON, dest="start_season")
     teams_parser.add_argument("--end-season", type=int, default=END_SEASON, dest="end_season")
     teams_parser.set_defaults(func=cmd_teams)
+
+    track_parser = subparsers.add_parser("track", help="Track predictions against real results")
+    track_parser.add_argument("action", choices=["update", "picks", "report", "daily", "schedule", "google"],
+                              help="update: save predictions and score results; report: weekly summary; "
+                                   "picks: upcoming match picks; daily: update, then email what's due; "
+                                   "schedule: set up the macOS job; google: record Google's win probabilities "
+                                   "for a saved prediction")
+    track_parser.add_argument("--send", action="store_true", help="With `picks` or `report`, email it instead of previewing")
+    track_parser.add_argument("--home", help="With `google`: home team of the saved prediction")
+    track_parser.add_argument("--away", help="With `google`: away team of the saved prediction")
+    track_parser.add_argument("--google", help="With `google`: Google's percentages as home,draw,away (e.g. 55,25,20)")
+    track_parser.add_argument("--date", help="With `google`: match date YYYY-MM-DD, if the same fixture is saved twice")
+    track_parser.add_argument("--force", action="store_true",
+                              help="With `google`: record numbers even though kickoff has passed")
+    track_parser.set_defaults(func=cmd_track)
+
+    benchmark_parser = subparsers.add_parser(
+        "benchmark", help="Compare the model with de-vigged bookmaker odds, Elo and the majority baseline")
+    benchmark_parser.add_argument("--devig", choices=DEVIG_METHODS, default="proportional",
+                                  help="How the bookmaker margin is removed (default: proportional)")
+    benchmark_parser.add_argument("--odds", choices=list(SOURCE_GROUPS), default=None,
+                                  help="Headline table uses only closing or only opening (pre-match) prices "
+                                       "(default: closing, falling back to opening). The closing-vs-opening "
+                                       "comparison is always printed too")
+    benchmark_parser.add_argument("--odds-source", choices=list(ODDS_SOURCES), default=None,
+                                  help="Use one odds column set for every match instead of the fallback chain "
+                                       f"({' > '.join(DEFAULT_SOURCES)}); matches lacking it are dropped")
+    benchmark_parser.add_argument("--bootstrap", type=int, default=10_000, help="Bootstrap resamples (default: 10000)")
+    benchmark_parser.add_argument("--output", default="benchmark_results.csv",
+                                  help="Where to write the results table (default: benchmark_results.csv)")
+    benchmark_parser.set_defaults(func=cmd_benchmark)
 
     return parser
 
